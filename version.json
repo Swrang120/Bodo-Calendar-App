@@ -1,8 +1,8 @@
 {
-  "versionCode": 9,
-  "versionName": "2.7",
-  "title": "Bodo Calendar v2.7",
-  "releaseNotes": "Automatic update from source commit 5e8bb6c.",
+  "versionCode": 10,
+  "versionName": "2.8",
+  "title": "Bodo Calendar v2.8",
+  "releaseNotes": "Automatic update from source commit 8fa3480.",
   "apkUrl": "https://raw.githubusercontent.com/Swrang120/Bodo-Calendar-App/main/app-debug.apk",
   "forceUpdate": false
 }
