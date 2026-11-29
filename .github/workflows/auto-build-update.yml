@@ -103,15 +103,32 @@ jobs:
           print(f'Building Bodo Calendar {name} (versionCode {code})')
           PY
 
-          # The existing project expects this debug keystore at the project root.
-          if [ ! -f debug.keystore ]; then
-            mkdir -p "$HOME/.android"
-            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
+          # A stable signing key must be supplied by repository secrets.
+          # Do not generate a fresh key for each scheduled build.
+          :
+
+      - name: Restore persistent APK signing key
+        if: steps.source.outputs.changed == 'true'
+        working-directory: source
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -eu
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD repository secrets before building."
+            exit 1
           fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > debug.keystore
+          test -s debug.keystore
 
       - name: Build APK
         if: steps.source.outputs.changed == 'true'
         working-directory: source
+        env:
+          ANDROID_KEYSTORE_PATH: debug.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Publish APK and manifest
